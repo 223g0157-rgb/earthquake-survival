@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>10000日元地震求生背包（网页版·回合制·血条）</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --ink:#111827; --muted:#6b7280;
+      --brand:#4f46e5; --brand2:#eef2ff; --danger:#dc2626; --ok:#16a34a;
+      --shadow:0 10px 24px rgba(0,0,0,.08);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans CJK SC","Noto Sans JP",sans-serif}
+    header{background:linear-gradient(135deg,var(--brand),#7c3aed);color:#fff;padding:14px 16px}
+    header .wrap{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    h1{margin:0;font-size:18px}
+    .btn{border:0;border-radius:14px;padding:10px 12px;font-weight:800;cursor:pointer}
+    .btn.primary{background:#fff;color:#3730a3}
+    .btn.secondary{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff}
+    main{max-width:1100px;margin:auto;padding:16px}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+    @media (max-width: 920px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .sp{justify-content:space-between}
+    .sep{height:1px;background:#eee;margin:12px 0}
+    .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media (max-width: 820px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width: 520px){.shop{grid-template-columns:1fr}}
+    .item{border:1px solid #eee;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;background:#fff}
+    .icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#f3f4ff;border:1px solid #e7e7ff;font-size:30px;flex:0 0 auto}
+    .meta{flex:1}
+    .name{font-size:13px;font-weight:900;line-height:1.25}
+    .tri{font-size:12px;color:var(--muted);line-height:1.25;margin-top:3px}
+    .tags{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+    .tag{font-size:11px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;color:#334155}
+    .price{font-size:12px;margin-top:6px}
+    .add{background:var(--brand2);border:1px solid #dbeafe;color:#3730a3;padding:10px 10px;border-radius:12px;font-weight:900;cursor:pointer}
+    .add:disabled{opacity:.4;cursor:not-allowed}
+    .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+    .kpi>div{background:#fafafa;border:1px solid #eee;border-radius:14px;padding:10px 12px}
+    .kpi b{display:block}
+    .kpi span{font-size:12px;color:var(--muted)}
+    .bar{height:14px;border-radius:999px;background:#fee2e2;border:1px solid #fecaca;overflow:hidden}
+    .bar>div{height:100%;width:100%;background:var(--danger);transition:width .25s ease}
+    .subbar{height:10px;border-radius:999px;background:#eef2ff;border:1px solid #e5e7eb;overflow:hidden}
+    .subbar>div{height:100%;width:0;background:var(--brand);transition:width .25s ease}
+    .pill{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:999px;padding:6px 10px;font-size:12px}
+    .baglist{margin-top:10px}
+    .bagrow{display:flex;align-items:center;justify-content:space-between;border:1px solid #eee;border-radius:14px;padding:10px 10px;margin-top:8px;background:#fff}
+    .mini{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#f3f4ff;border:1px solid #e7e7ff;font-size:20px}
+    .qty{font-size:12px;color:var(--muted)}
+    .minus,.plus{background:#fff;border:1px solid #e5e7eb;color:#111827;padding:8px 10px;border-radius:12px;font-weight:900;cursor:pointer}
+    .events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media (max-width: 820px){.events{grid-template-columns:1fr}}
+    .ev{border:1px solid #eee;border-radius:16px;padding:12px;background:#fff}
+    .ev h3{margin:0 0 6px;font-size:14px}
+    .ev p{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+    .choice{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+    .choice button{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 10px;font-weight:900;cursor:pointer}
+    .choice button.good{border-color:#bbf7d0;background:#f0fdf4}
+    .choice button.warn{border-color:#fecaca;background:#fff1f2}
+    .choice button:disabled{opacity:.45;cursor:not-allowed}
+    .log{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.5;white-space:pre-line}
+    .screen{display:none}
+    .screen.active{display:block}
+    .center{display:grid;place-items:center;min-height:55vh;text-align:center}
+    .big{font-size:46px;font-weight:1000}
+    .shake{animation:shake .55s linear infinite}
+    @keyframes shake{
+      0%{transform:translate(0,0)} 25%{transform:translate(2px, -1px)}
+      50%{transform:translate(-2px, 1px)} 75%{transform:translate(2px, 1px)}
+      100%{transform:translate(0,0)}
+    }
+    .ending{font-size:20px;font-weight:1000}
+    .small{font-size:13px;color:var(--muted);line-height:1.5}
+    footer{max-width:1100px;margin:0 auto 18px;padding:0 16px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="titleTxt">🎒 10000日元地震求生背包（回合制·血条·三语）</h1>
+    <div class="row">
+      <button class="btn secondary" id="langBtn" onclick="cycleLang()">🌐 三语</button>
+      <button class="btn primary" onclick="resetAll()">🔄 重置</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="screen active" id="screenPrepare">
+    <div class="grid">
+      <section class="card">
+        <div class="row sp">
+          <h2 style="margin:0" id="shopTitle">🏪 物品商店 / Shop / ショップ</h2>
+          <div class="row">
+            <span class="pill" id="budgetPill">💴 预算 Budget 予算：¥10,000</span>
+            <span class="pill" id="capPill">🎒 容量 Capacity 容量：18L</span>
+          </div>
+        </div>
+        <div class="small" id="prepHint" style="margin-top:10px">
+          先选物品（不超预算、不超容量）→ 点击【开始游戏】进入“地震了！！”剧情 → 进入空地开始生存回合。
+        </div>
+        <div class="sep"></div>
+        <div class="shop" id="shop"></div>
+      </section>
+
+      <aside class="card">
+        <h2 style="margin:0" id="bagTitle">🎒 背包 / Backpack / リュック</h2>
+
+        <div class="kpi">
+          <div>
+            <b id="moneyTxt">¥10,000 / ¥10,000</b>
+            <span id="moneyLbl">预算 / Budget / 予算</span>
+          </div>
+          <div>
+            <b id="volTxt">0.0L / 18.0L</b>
+            <span id="volLbl">容量 / Capacity / 容量</span>
+          </div>
+          <div>
+            <b id="startHpTxt">100 / 100</b>
+            <span>HP / 体力 / 生存</span>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="subbar" title="容量使用率"><div id="volBar"></div></div>
+          <div class="small" id="statusTxt" style="margin-top:8px">提示：水、光、急救、保暖/防雨通常最关键。</div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" style="background:var(--brand);color:#fff" onclick="startGame()"
+                  id="startBtn">▶️ 开始游戏 / Start / スタート</button>
+        </div>
+
+        <div class="baglist" id="bag"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="screenQuake">
+    <div class="card center">
+      <div>
+        <div class="big shake" id="quakeBig">💥 地震了！！</div>
+        <div class="ending" style="margin-top:10px" id="quakeSub">EARTHQUAKE!! / 地震発生!!</div>
+        <div class="small" style="margin-top:10px" id="quakeTip">你必须立刻离开建筑！</div>
+        <div class="row" style="justify-content:center;margin-top:16px">
+          <button class="btn primary" style="background:var(--brand);color:#fff" onclick="toSafeArea()"
+                  id="quakeNext">继续 / Continue / 続ける</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screenSurvival">
+    <div class="grid">
+      <section class="card">
+        <div class="row sp">
+          <h2 style="margin:0" id="sceneTitle">📍 空地 / Open Space / 広い空き地</h2>
+          <div class="row">
+            <span class="pill" id="roundPill">⏳ 回合 Round 回：R1</span>
+            <span class="pill" id="timePill">🕒 白天 / Day / 昼</span>
+            <span class="pill" id="dangerPill">⚠️ 危险 Danger 危険：★</span>
+          </div>
+        </div>
+        <div class="small" id="sceneText" style="margin-top:10px">
+          你成功逃出来了，来到一个宽敞的空地。这里暂时安全，但危险还没有结束……
+        </div>
+
+        <div class="sep"></div>
+        <div class="events" id="events"></div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" style="background:var(--brand);color:#fff" id="nextRoundBtn"
+                  onclick="nextRound()" disabled>➡️ 下一回合 / Next / 次へ</button>
+        </div>
+
+        <div class="log" id="log"></div>
+      </section>
+
+      <aside class="card">
+        <h2 style="margin:0">🩸 状态 / Status / 状態</h2>
+
+        <div style="margin-top:10px">
+          <div class="row sp"><b>HP</b><b id="hpTxt">100 / 100</b></div>
+          <div class="bar"><div id="hpFill"></div></div>
+          <div class="small" id="hpHint" style="margin-top:8px">
+            每回合都会掉血。水可以回血；没有水/食物会掉更快。
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="kpi">
+          <div>
+            <b id="waterTxt">0</b>
+            <span>💧 水 Water 水</span>
+          </div>
+          <div>
+            <b id="foodTxt">0</b>
+            <span>🥫 食物 Food 食料</span>
+          </div>
+          <div>
+            <b id="powerTxt">0</b>
+            <span>🔋 电 Power 電源</span>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary" style="border-radius:14px" onclick="useWater()" id="useWaterBtn">💧 喝水</button>
+          <button class="btn secondary" style="border-radius:14px" onclick="useFood()" id="useFoodBtn">🥫 吃东西</button>
+        </div>
+
+        <div class="sep"></div>
+        <div>
+          <b>🎒 物品 / Items / 持ち物</b>
+          <div class="baglist" id="bag2"></div>
+        </div>
+
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:900">🧷 Debuff（持续影响）</summary>
+          <div class="small" id="debuffTxt">（无）</div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="screenEnd">
+    <div class="card center">
+      <div>
+        <div class="big" id="endBig">🌟</div>
+        <div class="ending" id="endTitle">结局</div>
+        <div class="small" id="endText" style="margin-top:10px"></div>
+        <div class="row" style="justify-content:center;margin-top:16px">
+          <button class="btn primary" style="background:var(--brand);color:#fff" onclick="resetAll()">🔄 再来一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  ✅ 运行方法：下载本文件为 <b>.html</b> → 双击用浏览器打开即可（无需安装）。可离线使用。<br/>
+  建议：投影到大屏，小组讨论后由一名同学点击选择。
+</footer>
+
+<script>
+  // ---------- Language ----------
+  let langMode = 0; // 0 tri, 1 zh, 2 ja, 3 en
+  function t3(zh, ja, en){
+    if(langMode===1) return zh;
+    if(langMode===2) return ja;
+    if(langMode===3) return en;
+    return `${zh} / ${ja} / ${en}`;
+  }
+  function cycleLang(){
+    langMode = (langMode + 1) % 4;
+    const b = document.getElementById('langBtn');
+    b.textContent = (langMode===0) ? '🌐 三语' : (langMode===1) ? '🇨🇳 中文' : (langMode===2) ? '🇯🇵 日本語' : '🇺🇸 English';
+    rerenderAllText();
+    renderShop(); renderBag(); renderSurvivalSide(); renderDebuffs();
+  }
+  function yen(n){ return '¥' + n.toLocaleString('ja-JP'); }
+  function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+
+  // ---------- Config ----------
+  const SETTINGS = { budget: 10000, capacity: 18.0, maxHP: 100, rounds: 8 };
+  const ROUNDS = [
+    {id:1, time:'Day',     stars:1, label:{zh:'白天（刚到空地）',ja:'昼（避難直後）',en:'Day (just arrived)'}},
+    {id:2, time:'Day',     stars:2, label:{zh:'白天（整理）',ja:'昼（整理）',en:'Day (organize)'}},
+    {id:3, time:'Dusk',    stars:2, label:{zh:'傍晚（降温）',ja:'夕方（冷える）',en:'Dusk (cooling)'}},
+    {id:4, time:'Night',   stars:4, label:{zh:'夜晚（最危险）',ja:'夜（危険）',en:'Night (danger)'}},
+    {id:5, time:'Night',   stars:4, label:{zh:'深夜（最危险）',ja:'深夜（危険）',en:'Midnight (danger)'}},
+    {id:6, time:'Morning', stars:3, label:{zh:'清晨（疲惫）',ja:'朝（疲れ）',en:'Morning (tired)'}},
+    {id:7, time:'Day',     stars:2, label:{zh:'白天（等待）',ja:'昼（待機）',en:'Day (waiting)'}},
+    {id:8, time:'Day',     stars:1, label:{zh:'白天（救援判定）',ja:'昼（救助判定）',en:'Day (rescue check)'}},
+  ];
+  function isNight(){ return ROUNDS[roundIndex].time === 'Night'; }
+  function roundEventsCount(){ return isNight() ? 2 : 1; }
+
+  // ---------- Items ----------
+  const items = [
+    {id:'W1', icon:'🧴', zh:'水（500ml）', ja:'水（500ml）', en:'Water (500ml)', price:300, vol:0.6, tags:['water'], gives:{water:1}},
+    {id:'W2', icon:'🧴', zh:'水（2L）',    ja:'水（2L）',    en:'Water (2L)',    price:700, vol:2.2, tags:['water'], gives:{water:3}},
+    {id:'F1', icon:'🥫', zh:'食物（能量棒）', ja:'食料（エナジーバー）', en:'Food (energy bar)', price:400, vol:0.4, tags:['food'], gives:{food:1}},
+    {id:'F2', icon:'🥫', zh:'罐头',        ja:'缶詰',        en:'Canned food',       price:500, vol:0.6, tags:['food'], gives:{food:1}},
+    {id:'L1', icon:'🔦', zh:'手电筒',      ja:'懐中電灯',    en:'Flashlight',       price:800, vol:0.5, tags:['light']},
+    {id:'BAT',icon:'🔋', zh:'备用电池',    ja:'予備電池',    en:'Spare batteries',  price:300, vol:0.2, tags:['battery'], gives:{power:2}},
+    {id:'PWR',icon:'🔋', zh:'充电宝',      ja:'モバイルバッテリー', en:'Power bank', price:1500, vol:0.6, tags:['powerbank'], gives:{power:3}},
+    {id:'M1', icon:'🩹', zh:'急救包',      ja:'救急セット',  en:'First aid kit',    price:1000, vol:0.8, tags:['medical']},
+    {id:'B2', icon:'🟡', zh:'保温毯',      ja:'アルミブランケット', en:'Thermal blanket', price:700, vol:0.5, tags:['warmth']},
+    {id:'P1', icon:'🌧️', zh:'雨衣',       ja:'レインコート', en:'Rain poncho',     price:600, vol:0.7, tags:['rain']},
+    {id:'S1', icon:'📢', zh:'口哨',       ja:'ホイッスル',  en:'Whistle',         price:200, vol:0.1, tags:['signal']},
+    {id:'MSK',icon:'😷', zh:'口罩',       ja:'マスク',      en:'Mask',            price:200, vol:0.2, tags:['mask']},
+    {id:'SAN',icon:'🧼', zh:'湿巾/消毒',  ja:'ウェットティッシュ', en:'Wipes/Sanitizer', price:300, vol:0.3, tags:['hygiene']},
+    {id:'R1', icon:'📻', zh:'小收音机',    ja:'ラジオ',      en:'Radio',           price:1200, vol:0.8, tags:['radio']},
+    {id:'MAP',icon:'🗺️', zh:'地图',       ja:'地図',        en:'Map',             price:300, vol:0.2, tags:['map']},
+    {id:'N1', icon:'📝', zh:'记事本+笔',   ja:'メモ+ペン',    en:'Notebook+pen',    price:200, vol:0.2, tags:['note']},
+    {id:'ID', icon:'👨‍👩‍👧', zh:'家人联系卡/照片', ja:'家族カード/写真', en:'Family card/photo', price:100, vol:0.1, tags:['family']},
+    {id:'G1', icon:'🧤', zh:'手套',       ja:'手袋',        en:'Gloves',          price:300, vol:0.3, tags:['gloves']},
+    {id:'T1', icon:'🧣', zh:'毛巾/头巾',  ja:'タオル',      en:'Towel',           price:300, vol:0.4, tags:['cloth']},
+    {id:'GM', icon:'🎮', zh:'游戏机',      ja:'ゲーム機',    en:'Game console',    price:3000, vol:2.0, tags:['game']},
+    {id:'TAB',icon:'📱', zh:'平板',       ja:'タブレット',  en:'Tablet',          price:5000, vol:1.5, tags:['tablet']},
+    {id:'SNK',icon:'🍬', zh:'零食礼包',    ja:'お菓子セット', en:'Snack pack',     price:2000, vol:2.5, tags:['snack']},
+    {id:'TB', icon:'🧸', zh:'大玩偶',      ja:'大きいぬいぐるみ', en:'Big plush toy', price:1500, vol:3.0, tags:['plush']},
+    {id:'COM',icon:'📚', zh:'漫画',       ja:'マンガ',      en:'Comic book',      price:500, vol:1.0, tags:['comic']},
+  ];
+  const itemsById = Object.fromEntries(items.map(x=>[x.id,x]));
+  function itemDisplayName(it){
+    if(langMode===1) return `${it.icon} ${it.zh}`;
+    if(langMode===2) return `${it.icon} ${it.ja}`;
+    if(langMode===3) return `${it.icon} ${it.en}`;
+    return `${it.icon} ${it.zh} / ${it.ja} / ${it.en}`;
+  }
+
+  // ---------- Debuffs ----------
+  const DEBUFFS = {
+    injury: {zh:'受伤', ja:'けが', en:'Injury', perRound:-4, desc:{zh:'每回合-4，直到用急救包。',ja:'毎回-4、救急セットで治る。',en:'-4 each round until first aid.'}},
+    wet: {zh:'淋湿', ja:'濡れた', en:'Wet', perRound:-4, turns:2, desc:{zh:'持续2回合，每回合-4。',ja:'2ターン-4。',en:'2 turns, -4 each.'}},
+    breath: {zh:'呼吸不适', ja:'息苦しい', en:'Breathing trouble', perRound:-3, turns:2, desc:{zh:'持续2回合，每回合-3。',ja:'2ターン-3。',en:'2 turns, -3 each.'}},
+    anxiety: {zh:'情绪不稳', ja:'不安', en:'Anxiety', perRound:0, turns:2, desc:{zh:'更容易出现“哭泣/争执”。',ja:'不安イベントが出やすい。',en:'More anxiety events likely.'}},
+    argument:{zh:'争执', ja:'口げんか', en:'Conflict', perRound:-2, turns:2, desc:{zh:'持续2回合，每回合额外-2。',ja:'2ターン追加-2。',en:'2 turns, extra -2.'}},
+    thirst:  {zh:'口渴', ja:'のどが渇く', en:'Thirst', perRound:-3, turns:1, desc:{zh:'下一回合额外-3（喝水可抵消）。',ja:'次ターン-3（水で回避）。',en:'Next round -3 (drink water to avoid).'}},
+  };
+
+  // ---------- Events ----------
+  function choiceTag(icon, label, requiredTags, opts={}){ return {icon, label, requiredTags, ...opts}; }
+  function ev(id, title, desc, when, choices, onFail){ return {id, title, desc, when, choices, onFail}; }
+  function choiceLabel(c){
+    let cost = '';
+    if(c.needPower) cost += ` 🔋${c.needPower}`;
+    if(c.useWater) cost += ` 💧${c.useWater}`;
+    return `${c.icon} ${c.label}${cost}`;
+  }
+
+  const EVENTS = [
+    ev('R1', {zh:'余震发生',ja:'余震',en:'Aftershock'},
+      {zh:'地面再次晃动，有东西掉下来。',ja:'地面がまた揺れ、物が落ちてくる。',en:'The ground shakes again. Things may fall.'},
+      'any',
+      [
+        choiceTag('🧤','手套/Gloves',['gloves'],{passHP:0,note:{zh:'用手套保护手。',ja:'手を守る。',en:'Protect hands.'}}),
+        choiceTag('🔦','手电筒/Flashlight',['light'],{needPower:1,spendPower:1,passHP:0})
+      ],
+      {failHP:-12, addDebuff:'injury'}
+    ),
+    ev('R2', {zh:'夜晚停电',ja:'停電',en:'Blackout'},
+      {zh:'天很黑，什么都看不清。',ja:'真っ暗で何も見えない。',en:'It is dark. You cannot see.'},
+      'night',
+      [ choiceTag('🔦','手电筒/Flashlight',['light'],{needPower:1,spendPower:1,passHP:0}) ],
+      {failHP:-20}
+    ),
+    ev('R3', {zh:'下雨降温',ja:'雨で寒い',en:'Cold rain'},
+      {zh:'下雨了，身体开始发冷。',ja:'雨で体が冷える。',en:'It rains and you feel cold.'},
+      'any',
+      [
+        choiceTag('🌧️','雨衣/Rain',['rain'],{passHP:+2}),
+        choiceTag('🟡','保温毯/Blanket',['warmth'],{passHP:+2})
+      ],
+      {failHP:-6, addDebuff:'wet'}
+    ),
+    ev('R4', {zh:'灰尘很大',ja:'ホコリ',en:'Dust'},
+      {zh:'空气里都是灰尘，容易呛到。',ja:'ホコリで息がしにくい。',en:'Dust makes it hard to breathe.'},
+      'any',
+      [
+        choiceTag('😷','口罩/Mask',['mask'],{passHP:+1}),
+        choiceTag('🧼','湿巾/Wipes',['hygiene'],{passHP:+1})
+      ],
+      {failHP:-4, addDebuff:'breath'}
+    ),
+    ev('R5', {zh:'碎玻璃杂物',ja:'ガラス片',en:'Broken glass'},
+      {zh:'地上有碎玻璃，需要清理通道。',ja:'足元にガラス片。通路を確保。',en:'Broken glass blocks the way.'},
+      'any',
+      [
+        choiceTag('🧤','手套/Gloves',['gloves'],{passHP:+1}),
+        choiceTag('🧣','毛巾/Towel',['cloth'],{passHP:0})
+      ],
+      {failHP:-10, addDebuff:'injury'}
+    ),
+    ev('R6', {zh:'需要求救信号',ja:'助けを呼ぶ',en:'Signal'},
+      {zh:'你听到远处有人在呼喊，需要让别人注意到你。',ja:'遠くで声。気づいてもらう必要。',en:'You need to get attention.'},
+      'any',
+      [ choiceTag('📢','口哨/Whistle',['signal'],{passHP:+2}) ],
+      {failHP:-6}
+    ),
+    ev('R7', {zh:'获取信息',ja:'情報',en:'Information'},
+      {zh:'广播说可能有余震，避难所位置不确定。',ja:'余震情報、避難所の場所。',en:'Need shelter/aftershock info.'},
+      'any',
+      [
+        choiceTag('📻','收音机/Radio',['radio'],{needPower:1,spendPower:1,passHP:+2}),
+        choiceTag('🗺️','地图/Map',['map'],{passHP:+1}),
+        choiceTag('📝','记事本/Notes',['note'],{passHP:0})
+      ],
+      {failHP:-8}
+    ),
+    ev('R8', {zh:'轻微受伤',ja:'けが',en:'Injury'},
+      {zh:'有人擦伤/流血，需要处理。',ja:'すり傷。手当が必要。',en:'A minor injury needs care.'},
+      'any',
+      [
+        choiceTag('🩹','急救包/First aid',['medical'],{passHP:+4, clearDebuff:'injury'}),
+        choiceTag('🧼','湿巾/Wipes',['hygiene'],{passHP:+1}),
+        choiceTag('🧣','毛巾/Towel',['cloth'],{passHP:0})
+      ],
+      {failHP:-12, addDebuff:'injury'}
+    ),
+    // Immersive
+    ev('C1', {zh:'有人开始哭',ja:'泣いている',en:'Crying'},
+      {zh:'有人很害怕，一直哭。',ja:'怖くて泣き続けている。',en:'Someone is scared and crying.'},
+      'any',
+      [
+        choiceTag('🧸','玩偶/Plush',['plush'],{passHP:+2}),
+        choiceTag('👨‍👩‍👧','家人卡/Family',['family'],{passHP:+2}),
+        choiceTag('🎮','游戏机/Game',['game'],{needPower:2,spendPower:2,passHP:+4})
+      ],
+      {failHP:-8, addDebuff:'anxiety'}
+    ),
+    ev('C2', {zh:'团队争执',ja:'口げんか',en:'Argument'},
+      {zh:'大家意见不合，开始吵架。',ja:'意見が合わず、口げんか。',en:'People argue about what to do.'},
+      'any',
+      [
+        choiceTag('📝','记事本/Notes',['note'],{passHP:+1}),
+        choiceTag('📻','收音机/Radio',['radio'],{needPower:1,spendPower:1,passHP:+2}),
+        choiceTag('📚','漫画/Comic',['comic'],{passHP:+0})
+      ],
+      {failHP:-6, addDebuff:'argument'}
+    ),
+    ev('C3', {zh:'孩子想吃零食',ja:'お菓子が食べたい',en:'Wants snacks'},
+      {zh:'有人拿出零食，很想吃。',ja:'お菓子を食べたい。',en:'Someone wants to eat snacks.'},
+      'any',
+      [
+        choiceTag('🍬','零食/Snacks',['snack'],{passHP:+2, addDebuff:'thirst'}),
+        choiceTag('🧴','喝水/Drink',['water'],{useWater:1, passHP:+12})
+      ],
+      {failHP:0}
+    ),
+    ev('C4', {zh:'太无聊了',ja:'退屈',en:'Bored'},
+      {zh:'等待很久，很无聊。',ja:'待ち時間が長くて退屈。',en:'Waiting is boring.'},
+      'any',
+      [
+        choiceTag('🎮','游戏机/Game',['game'],{needPower:2,spendPower:2,passHP:+3}),
+        choiceTag('📚','漫画/Comic',['comic'],{passHP:+1})
+      ],
+      {failHP:-2}
+    ),
+    ev('C5', {zh:'走散了',ja:'はぐれた',en:'Separated'},
+      {zh:'你和同伴走散了，需要重新集合。',ja:'仲間とはぐれた。集合が必要。',en:'You got separated from your group.'},
+      'any',
+      [
+        choiceTag('📢','口哨/Whistle',['signal'],{passHP:+2}),
+        choiceTag('📝','记事本/Notes',['note'],{passHP:+1}),
+        choiceTag('👨‍👩‍👧','家人卡/Family',['family'],{passHP:+1})
+      ],
+      {failHP:-10}
+    ),
+    ev('C6', {zh:'你觉得很渴',ja:'のどが渇いた',en:'Thirsty'},
+      {zh:'嘴巴很干，头有点晕。',ja:'口が乾いて少しフラフラ。',en:'Dry mouth and dizzy.'},
+      'any',
+      [ choiceTag('🧴','喝水/Drink',['water'],{useWater:1, passHP:+12}) ],
+      {failHP:-10, addDebuff:'thirst'}
+    ),
+  ];
+
+  // ---------- State ----------
+  let money, vol, bag, HP, water, food, power;
+  let roundIndex, eventDeck, pendingEvents, resolvedThisRound;
+  let activeDebuffs, lastLog, overPackedPenalty;
+
+  // ---------- Helpers ----------
+  function showScreen(id){
+    ['screenPrepare','screenQuake','screenSurvival','screenEnd'].forEach(s=>{
+      document.getElementById(s).classList.toggle('active', s===id);
+    });
+  }
+  function hasTag(tag){
+    return Object.keys(bag).some(id => (bag[id]||0)>0 && itemsById[id].tags.includes(tag));
+  }
+  function addLog(s){
+    lastLog += s + "\n";
+    document.getElementById('log').textContent = lastLog.trim();
+  }
+  function setHP(delta){
+    HP = clamp(HP + delta, 0, SETTINGS.maxHP);
+    renderSurvivalSide();
+    if(HP<=0){
+      endGame(false, t3('生存失败：血量耗尽。','生存失敗：HPが0。','Survival failed: HP reached 0.'));
+    }
+  }
+  function addDebuff(id){
+    const d = DEBUFFS[id];
+    if(!d) return;
+    if(d.turns != null) activeDebuffs[id] = {turns:d.turns};
+    else activeDebuffs[id] = {turns:null};
+    renderDebuffs();
+  }
+  function clearDebuff(id){
+    if(activeDebuffs[id]) delete activeDebuffs[id];
+    renderDebuffs();
+  }
+  function applyDebuffsPerRound(){
+    let total = 0;
+    for(const k of Object.keys(activeDebuffs)){
+      const d = DEBUFFS[k];
+      if(d.perRound) total += d.perRound;
+      if(activeDebuffs[k].turns != null){
+        activeDebuffs[k].turns -= 1;
+        if(activeDebuffs[k].turns <= 0) delete activeDebuffs[k];
+      }
+    }
+    if(total !== 0){
+      addLog(`🧷 Debuff: ${total} HP`);
+      setHP(total);
+    }
+    renderDebuffs();
+  }
+  function renderDebuffs(){
+    const el = document.getElementById('debuffTxt');
+    const keys = Object.keys(activeDebuffs);
+    if(keys.length===0){ el.textContent = t3('（无）','（なし）','(none)'); return; }
+    el.innerHTML = keys.map(k=>{
+      const d = DEBUFFS[k];
+      const turns = activeDebuffs[k].turns != null ? ` (${activeDebuffs[k].turns})` : '';
+      return `<div>• ${t3(d.zh,d.ja,d.en)}${turns} — ${t3(d.desc.zh,d.desc.ja,d.desc.en)}</div>`;
+    }).join('');
+  }
+
+  function canUseChoice(c){
+    if(c.requiredTags && c.requiredTags.length){
+      for(const tag of c.requiredTags){
+        if(tag==='water'){ if(water<=0) return false; }
+        else if(!hasTag(tag)) return false;
+      }
+    }
+    if(c.needPower && power < c.needPower) return false;
+    if(c.useWater && water < c.useWater) return false;
+    return true;
+  }
+
+  function buildEventDeck(){ return [...EVENTS].sort(()=>Math.random()-0.5); }
+  function drawEventsForRound(){
+    const count = roundEventsCount();
+    const drawn = [];
+    while(drawn.length < count && eventDeck.length){
+      const e = eventDeck.shift();
+      if(e.when==='night' && !isNight()) continue;
+      drawn.push(e);
+    }
+    if(drawn.length < count){
+      eventDeck = buildEventDeck();
+      while(drawn.length < count && eventDeck.length){
+        const e = eventDeck.shift();
+        if(e.when==='night' && !isNight()) continue;
+        drawn.push(e);
+      }
+    }
+    // anxiety: 50% chance add extra child event (daytime)
+    if(activeDebuffs.anxiety && !isNight() && Math.random()<0.5){
+      const extra = EVENTS.filter(x=>x.id.startsWith('C')).sort(()=>Math.random()-0.5)[0];
+      drawn.push(extra);
+    }
+    return drawn.map(e=>JSON.parse(JSON.stringify(e)));
+  }
+
+  // ---------- Render ----------
+  function renderShop(){
+    const el = document.getElementById('shop');
+    el.innerHTML = items.map(it=>{
+      const disabled = (money - it.price < 0) || (vol + it.vol > SETTINGS.capacity);
+      const tri = (langMode===0) ? `CN:${it.zh} ｜ JP:${it.ja} ｜ EN:${it.en}` : '';
+      const tags = it.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+      return `
+        <div class="item">
+          <div class="icon">${it.icon}</div>
+          <div class="meta">
+            <div class="name">${itemDisplayName(it)}</div>
+            ${tri?`<div class="tri">${tri}</div>`:''}
+            <div class="tags">${tags}</div>
+            <div class="price">${yen(it.price)} ・ ${it.vol}L</div>
+          </div>
+          <button class="add" ${disabled?'disabled':''} onclick="addItem('${it.id}')">${t3('加入','追加','Add')}</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBag(){
+    document.getElementById('moneyTxt').textContent = `${yen(money)} / ${yen(SETTINGS.budget)}`;
+    document.getElementById('volTxt').textContent = `${vol.toFixed(1)}L / ${SETTINGS.capacity.toFixed(1)}L`;
+    document.getElementById('startHpTxt').textContent = `${SETTINGS.maxHP} / ${SETTINGS.maxHP}`;
+    const pct = clamp((vol/SETTINGS.capacity)*100,0,100);
+    document.getElementById('volBar').style.width = pct.toFixed(0)+'%';
+
+    const bagEl = document.getElementById('bag');
+    const ids = Object.keys(bag);
+    if(!ids.length){ bagEl.innerHTML = `<div class="muted">${t3('（背包为空）','（空）','(empty)')}</div>`; return; }
+    bagEl.innerHTML = ids.map(id=>{
+      const it = itemsById[id];
+      return `
+        <div class="bagrow">
+          <div class="row" style="gap:10px">
+            <div class="mini">${it.icon}</div>
+            <div>
+              <div style="font-weight:900">${itemDisplayName(it)}</div>
+              <div class="qty">${yen(it.price)} ・ ${it.vol}L  ·  x${bag[id]}</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="minus" onclick="decItem('${id}')">−</button>
+            <button class="plus" onclick="incItem('${id}')">＋</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderSurvivalSide(){
+    document.getElementById('hpTxt').textContent = `${HP} / ${SETTINGS.maxHP}`;
+    document.getElementById('hpFill').style.width = (HP/SETTINGS.maxHP*100).toFixed(0)+'%';
+    document.getElementById('waterTxt').textContent = water.toString();
+    document.getElementById('foodTxt').textContent = food.toString();
+    document.getElementById('powerTxt').textContent = power.toString();
+    document.getElementById('useWaterBtn').disabled = (water<=0);
+    document.getElementById('useFoodBtn').disabled = (food<=0);
+
+    const bag2 = document.getElementById('bag2');
+    const ids = Object.keys(bag);
+    bag2.innerHTML = ids.length ? ids.map(id=>{
+      const it = itemsById[id];
+      return `
+        <div class="bagrow">
+          <div class="row" style="gap:10px">
+            <div class="mini">${it.icon}</div>
+            <div>
+              <div style="font-weight:900">${itemDisplayName(it)}</div>
+              <div class="qty">x${bag[id]}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div class="muted">${t3('（无）','（なし）','(none)')}</div>`;
+    renderDebuffs();
+  }
+
+  function renderRoundHeader(){
+    const r = ROUNDS[roundIndex];
+    document.getElementById('roundPill').textContent = `⏳ ${t3('回合','回','Round')}: R${r.id}`;
+    const timeTxt = (r.time==='Day') ? t3('白天','昼','Day')
+                   : (r.time==='Dusk') ? t3('傍晚','夕方','Dusk')
+                   : (r.time==='Night') ? t3('夜晚','夜','Night')
+                   : (r.time==='Morning') ? t3('清晨','朝','Morning')
+                   : t3('白天','昼','Day');
+    document.getElementById('timePill').textContent = `🕒 ${timeTxt}`;
+    document.getElementById('dangerPill').textContent = `⚠️ ${t3('危险','危険','Danger')}: ` + '★'.repeat(r.stars);
+    document.getElementById('sceneText').textContent = t3(
+      `你在空地等待救援。当前：${r.label.zh}。`,
+      `広い空き地で救助を待つ。今：${r.label.ja}。`,
+      `You wait in an open space. Now: ${r.label.en}.`
+    );
+  }
+
+  function renderEvents(){
+    const evEl = document.getElementById('events');
+    if(!pendingEvents.length){
+      evEl.innerHTML = `<div class="muted">${t3('本回合事件已处理完毕。','このターンのイベントは終了。','All events resolved.')}</div>`;
+      return;
+    }
+    const ev = pendingEvents[0];
+    const title = t3(ev.title.zh, ev.title.ja, ev.title.en);
+    const desc  = t3(ev.desc.zh,  ev.desc.ja,  ev.desc.en);
+
+    const choices = ev.choices.map((c, idx)=>{
+      const ok = canUseChoice(c);
+      const cls = ok ? 'good' : 'warn';
+      return `<button class="${cls}" ${ok?'':'disabled'} onclick="pickChoice(${idx})">${choiceLabel(c)}</button>`;
+    }).join('') + `<button onclick="pickChoice(-1)">${t3('不使用（硬扛）','使わない','Do nothing')}</button>`;
+
+    evEl.innerHTML = `
+      <div class="ev">
+        <h3>🧩 ${title}</h3>
+        <p>${desc}</p>
+        <div class="choice">${choices}</div>
+        <div class="small" style="margin-top:8px">${t3('提示：夜晚更危险；没有水/食物会掉血更快。','ヒント：夜は危険。水/食料がないと減りやすい。','Tip: Nights are dangerous; no water/food drains faster.')}</div>
+      </div>
+    `;
+  }
+
+  function rerenderAllText(){
+    document.getElementById('budgetPill').textContent = `💴 ${t3('预算','予算','Budget')}: ${yen(SETTINGS.budget)}`;
+    document.getElementById('capPill').textContent = `🎒 ${t3('容量','容量','Capacity')}: ${SETTINGS.capacity}L`;
+    document.getElementById('prepHint').textContent = t3(
+      '先选物品（不超预算、不超容量）→ 点击【开始游戏】进入“地震了！！”剧情 → 进入空地开始生存回合。',
+      'アイテムを選ぶ（予算・容量内）→【スタート】→「地震！」→空き地でサバイバル開始。',
+      'Pick items (within budget/capacity) → Start → Earthquake → Survive in the open space.'
+    );
+    document.getElementById('startBtn').textContent = t3('▶️ 开始游戏','▶️ スタート','▶️ Start');
+    document.getElementById('shopTitle').textContent = t3('🏪 物品商店','🏪 ショップ','🏪 Shop');
+    document.getElementById('bagTitle').textContent = t3('🎒 背包','🎒 リュック','🎒 Backpack');
+    document.getElementById('statusTxt').textContent = t3('提示：水、光、急救、保暖/防雨通常最关键。','ヒント：水・光・救急・防寒/雨が重要。','Tip: water, light, first aid, warmth/rain are key.');
+    document.getElementById('quakeBig').textContent = t3('💥 地震了！！','💥 地震発生！！','💥 EARTHQUAKE!!');
+    document.getElementById('quakeSub').textContent = t3('你必须立刻行动！','今すぐ行動！','Act immediately!');
+    document.getElementById('quakeTip').textContent = t3('你必须立刻离开建筑！','今すぐ建物から出て！','You must leave the building now!');
+    document.getElementById('quakeNext').textContent = t3('继续','続ける','Continue');
+    document.getElementById('nextRoundBtn').textContent = t3('➡️ 下一回合','➡️ 次へ','➡️ Next round');
+    document.getElementById('hpHint').textContent = t3(
+      '每回合都会掉血。水可以回血；没有水/食物会掉更快。',
+      '毎ターンHPが減る。水で回復。水/食料がないと減りやすい。',
+      'HP drops each round. Water heals. No water/food makes it worse.'
+    );
+    if(document.getElementById('screenSurvival').classList.contains('active')) renderRoundHeader();
+  }
+
+  // ---------- Prepare actions ----------
+  function status(msg, bad){
+    const el = document.getElementById('statusTxt');
+    el.textContent = msg;
+    el.style.color = bad ? 'var(--danger)' : 'var(--muted)';
+    setTimeout(()=>{ el.style.color='var(--muted)'; }, 1200);
+  }
+  window.addItem = function(id){
+    const it = itemsById[id];
+    if(money - it.price < 0){ status(t3('超预算','予算オーバー','Over budget'), true); return; }
+    if(vol + it.vol > SETTINGS.capacity){ status(t3('背包装不下','入らない','Too full'), true); return; }
+    money -= it.price; vol += it.vol;
+    bag[id] = (bag[id]||0) + 1;
+    renderShop(); renderBag();
+    status(t3('已加入！','追加しました！','Added!'), false);
+  }
+  window.incItem = function(id){ addItem(id); }
+  window.decItem = function(id){
+    const it = itemsById[id];
+    if(!bag[id]) return;
+    bag[id] -= 1;
+    money += it.price; vol -= it.vol;
+    if(bag[id]<=0) delete bag[id];
+    renderShop(); renderBag();
+  }
+
+  // ---------- Game start ----------
+  window.startGame = function(){
+    HP = SETTINGS.maxHP;
+    water = 0; food = 0; power = 0;
+    activeDebuffs = {};
+    lastLog = '';
+    roundIndex = 0;
+    resolvedThisRound = false;
+    eventDeck = buildEventDeck();
+    // resources from items
+    Object.keys(bag).forEach(id=>{
+      const it = itemsById[id];
+      const qty = bag[id];
+      if(it.gives){
+        water += (it.gives.water||0)*qty;
+        food  += (it.gives.food ||0)*qty;
+        power += (it.gives.power||0)*qty;
+      }
+    });
+    overPackedPenalty = (vol > 15.0) ? -1 : 0;
+    showScreen('screenQuake');
+    // quake shock
+    setHP(-8);
+  }
+
+  window.toSafeArea = function(){
+    showScreen('screenSurvival');
+    renderRoundHeader();
+    renderSurvivalSide();
+    beginRound();
+  }
+
+  // ---------- Round loop ----------
+  function beginRound(){
+    resolvedThisRound = false;
+    document.getElementById('nextRoundBtn').disabled = true;
+    lastLog = '';
+    renderRoundHeader();
+
+    // base drain
+    let delta = -6 + (isNight() ? -4 : 0) + overPackedPenalty;
+    if(water<=0) delta += -10;
+    if(food<=0)  delta += -6;
+    addLog(`⏳ ${t3('时间压力','時間の負担','Time pressure')}: ${delta} HP`);
+    setHP(delta);
+
+    applyDebuffsPerRound();
+
+    pendingEvents = drawEventsForRound();
+    renderEvents();
+    renderSurvivalSide();
+  }
+
+  window.pickChoice = function(idx){
+    const ev = pendingEvents[0];
+    if(!ev) return;
+
+    if(idx === -1){
+      resolveEvent(false, null);
+      return;
+    }
+    const c = ev.choices[idx];
+    if(!canUseChoice(c)) return;
+
+    if(c.useWater){
+      water -= c.useWater;
+      setHP(+12);
+      clearDebuff('thirst');
+      addLog(`💧 ${t3('喝水','水を飲む','Drink water')}: +12 HP`);
+    }
+    if(c.spendPower){
+      power -= c.spendPower;
+      addLog(`🔋 ${t3('消耗电力','電力消費','Power used')}: -${c.spendPower}`);
+    }
+
+    resolveEvent(true, c);
+  }
+
+  function resolveEvent(passed, choiceObj){
+    const ev = pendingEvents[0];
+
+    if(passed){
+      const hp = (choiceObj && choiceObj.passHP) ? choiceObj.passHP : 0;
+      if(hp) setHP(hp);
+      if(choiceObj && choiceObj.addDebuff) addDebuff(choiceObj.addDebuff);
+      if(choiceObj && choiceObj.clearDebuff) clearDebuff(choiceObj.clearDebuff);
+      addLog(`✅ ${t3('通过','成功','Success')}: ${t3(ev.title.zh,ev.title.ja,ev.title.en)} ${hp?`(${hp>0?'+':''}${hp} HP)`:''}`);
+    }else{
+      const failHP = ev.onFail.failHP || 0;
+      if(failHP) setHP(failHP);
+      if(ev.onFail.addDebuff) addDebuff(ev.onFail.addDebuff);
+      addLog(`❌ ${t3('失败','失敗','Failed')}: ${t3(ev.title.zh,ev.title.ja,ev.title.en)} (${failHP})`);
+    }
+
+    pendingEvents.shift();
+    if(pendingEvents.length){
+      renderEvents();
+    }else{
+      resolvedThisRound = true;
+      document.getElementById('nextRoundBtn').disabled = false;
+      document.getElementById('events').innerHTML =
+        `<div class="muted">${t3('本回合结束。进入下一回合。','このターンは終了。次へ。','Round complete. Go next.')}</div>`;
+    }
+    renderSurvivalSide();
+  }
+
+  window.nextRound = function(){
+    if(!resolvedThisRound) return;
+    roundIndex += 1;
+    if(roundIndex >= SETTINGS.rounds){
+      endGame(true, t3('救援终于到达了！你成功活了下来。','救助が到着！生き延びました。','Rescue arrived! You survived.'));
+      return;
+    }
+    beginRound();
+  }
+
+  window.useWater = function(){
+    if(water<=0) return;
+    water -= 1;
+    const heal = isNight() ? 15 : 12;
+    setHP(+heal);
+    clearDebuff('thirst');
+    addLog(`💧 ${t3('喝水回血','水で回復','Drink water')}: +${heal} HP`);
+    renderSurvivalSide();
+  }
+  window.useFood = function(){
+    if(food<=0) return;
+    food -= 1;
+    setHP(+3);
+    addLog(`🥫 ${t3('吃东西','食べる','Eat')}: +3 HP`);
+    renderSurvivalSide();
+  }
+
+  function endGame(success, msg){
+    showScreen('screenEnd');
+    document.getElementById('endBig').textContent = success ? '🌟' : '💀';
+    document.getElementById('endTitle').textContent = success ? t3('成功结局','成功エンド','Success') : t3('失败结局','失敗エンド','Failure');
+    document.getElementById('endText').textContent = msg + ' ' + t3(`（最终HP：${HP}）`,`（最終HP：${HP}）`,`(Final HP: ${HP})`);
+  }
+
+  // ---------- Reset ----------
+  window.resetAll = function(){
+    money = SETTINGS.budget;
+    vol = 0.0;
+    bag = {};
+    HP = SETTINGS.maxHP;
+    water = 0; food = 0; power = 0;
+    roundIndex = 0;
+    eventDeck = [];
+    pendingEvents = [];
+    activeDebuffs = {};
+    lastLog = '';
+    overPackedPenalty = 0;
+    showScreen('screenPrepare');
+    renderShop(); renderBag();
+    rerenderAllText();
+  }
+
+  // ---------- Init ----------
+  resetAll();
+</script>
+</body>
+</html>
